@@ -7,9 +7,9 @@ from aiogram.types import (
 )
 
 inline_keyboard1 = InlineKeyboardMarkup(
-    inline_keyboard = [[InlineKeyboardButton(text = "Шины", callback_data="tires", color="primary")],
-                       [InlineKeyboardButton(text = "Диски", callback_data="disks", color="danger")],
-                        [InlineKeyboardButton(text = "Лобовое стекло", callback_data="window", color="success")],
+    inline_keyboard = [[InlineKeyboardButton(text = "Шины", callback_data="tires")],
+                       [InlineKeyboardButton(text = "Диски", callback_data="disks")],
+                        [InlineKeyboardButton(text = "Лобовое стекло", callback_data="window")],
     ]
 )
 

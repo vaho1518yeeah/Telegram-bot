@@ -7,6 +7,7 @@ from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import StatesGroup, State
 from aiogram.fsm.storage.memory import MemoryStorage
 import sql
+from sql import get_all_feedbacks, get_all_confirmed_orders, get_all_deletet_orders
 from datetime import datetime
 
 router = Router()
@@ -114,27 +115,27 @@ async def call_back_cmd(call: CallbackQuery):
 async def call_tires(call: CallbackQuery):
     db_session = None # Инициализация db_session как None на случай, если возникнет ошибка до его получения
     try:
-        # использования next() для получения сессии, а затем явно закрываем ее в finally.
-        db_session = next(sql.get_db())
+        with sql.SessionLocal() as db_session:
         
-        new_orders2 = sql.Orders(
-            user_id=call.from_user.id,
-            name="Шины",
-            price=1500, 
-        )
+            new_orders2 = sql.Orders(
+                user_id=call.from_user.id,
+                name="Шины",
+                price=1500, 
+            )
         
-        db_session.add(new_orders2)
+            db_session.add(new_orders2)
 
-        db_session.commit()
+            db_session.commit()
                 
-        await call.message.answer("✅ Товар добавлен в корзину",
+            await call.message.answer("✅ Товар добавлен в корзину",
                                   "/cart - 🛒Корзина")
-        await call.answer() 
+            await call.answer() 
         
     except sql.SQLAlchemyError as e: 
         # Откат транзакции в случае ошибки базы данных
         if db_session:
             db_session.rollback()
+            db_session.commit()
         print(f"Произошла ошибка базы данных при добавлении заказа: {e}")
         await call.message.answer("❌ Произошла ошибка при добавлении товара в корзину.")
         await call.answer("Произошла ошибка при работе с базой данных.", show_alert=True)
@@ -142,6 +143,7 @@ async def call_tires(call: CallbackQuery):
         # Откат транзакции в случае любой другой ошибки (если db_session уже была получена)
         if db_session:
             db_session.rollback()
+            db_session.commit
         print(f"Произошла непредвиденная ошибка: {e}")
         await call.message.answer("❌ Произошла непредвиденная ошибка при добавлении товара.")
         await call.answer("Произошла непредвиденная ошибка.", show_alert=True)
@@ -154,27 +156,27 @@ async def call_tires(call: CallbackQuery):
 async def call_disks(call: CallbackQuery):
     db_session = None # Инициализация db_session как None на случай, если возникнет ошибка до его получения
     try:
-        # использования next() для получения сессии, а затем явно закрытие ее в finally.
-        db_session = next(sql.get_db())
+        with sql.SessionLocal() as db_session:
         
-        new_orders2 = sql.Orders(
-            user_id=call.from_user.id,
-            name="Диски",
-            price=2000, 
-        )
+            new_orders2 = sql.Orders(
+                user_id=call.from_user.id,
+                name="Диски",
+                price=2000, 
+            )
         
-        db_session.add(new_orders2)
+            db_session.add(new_orders2)
         
-        db_session.commit()
+            db_session.commit()
                 
-        await call.message.answer("✅ Товар добавлен в корзину",
+            await call.message.answer("✅ Товар добавлен в корзину",
                                   '/cart - 🛒Корзина')
-        await call.answer() 
+            await call.answer() 
         
     except sql.SQLAlchemyError as e: 
         # Откат транзакции в случае ошибки базы данных
         if db_session:
             db_session.rollback()
+            db_session.commit()
         print(f"Произошла ошибка базы данных при добавлении заказа: {e}")
         await call.message.answer("❌ Произошла ошибка при добавлении товара в корзину.")
         await call.answer("Произошла ошибка при работе с базой данных.", show_alert=True)
@@ -182,6 +184,7 @@ async def call_disks(call: CallbackQuery):
         # Откат транзакции в случае любой другой ошибки (если db_session уже была получена)
         if db_session:
             db_session.rollback()
+            db_session.commit()
         print(f"Произошла непредвиденная ошибка: {e}")
         await call.message.answer("❌ Произошла непредвиденная ошибка при добавлении товара.")
         await call.answer("Произошла непредвиденная ошибка.", show_alert=True)
@@ -195,28 +198,28 @@ async def call_disks(call: CallbackQuery):
 async def call_window(call: CallbackQuery):
     db_session = None # Инициализация db_session как None на случай, если возникнет ошибка до его получения
     try:
-        db_session = next(sql.get_db())
+        with sql.SessionLocal() as db_session:
         
-        new_orders2 = sql.Orders(
-            user_id=call.from_user.id,
-            name="Лобовое стекло",
-            
-            price=5000, 
-        )
+            new_orders2 = sql.Orders(
+                user_id=call.from_user.id,
+                name="Лобовое стекло",
+                price=5000, 
+            )
         
-        db_session.add(new_orders2)
+            db_session.add(new_orders2)
         
-        db_session.commit()
+            db_session.commit()
                 
-        await call.message.answer("✅ Товар добавлен в корзину",
+            await call.message.answer("✅ Товар добавлен в корзину",
                                   "/cart - 🛒Корзина")
         
-        await call.answer() 
+            await call.answer() 
         
     except sql.SQLAlchemyError as e: 
         # откат транзакции в случае ошибки бд
         if db_session:
             db_session.rollback()
+            db_session.commit()
         print(f"Произошла ошибка базы данных при добавлении заказа: {e}")
         await call.message.answer("❌ Произошла ошибка при добавлении товара в корзину.")
         await call.answer("Произошла ошибка при работе с базой данных.", show_alert=True)
@@ -224,6 +227,7 @@ async def call_window(call: CallbackQuery):
         # Откат транзакции в случае любой другой ошибки (если db_session уже была получена)
         if db_session:
             db_session.rollback()
+            db_session.commit()
         print(f"Произошла непредвиденная ошибка: {e}")
         await call.message.answer("❌ Произошла непредвиденная ошибка при добавлении товара.")
         await call.answer("Произошла непредвиденная ошибка.", show_alert=True)
@@ -237,25 +241,25 @@ async def call_window(call: CallbackQuery):
 async def cart_cmd(message: Message):
     db_session = None
     try:
-        db_session = next(sql.get_db())
-        user_orders = db_session.query(sql.Orders).filter(sql.Orders.user_id == message.from_user.id).all()
+        with sql.SessionLocal() as db_session:
+            user_orders = db_session.query(sql.Orders).filter(sql.Orders.user_id == message.from_user.id).all()
         
-        if not user_orders:
-            await message.answer("🛒 Ваша корзина пуста.")
-            return
+            if not user_orders:
+                await message.answer("🛒 Ваша корзина пуста.")
+                return
         
-        cart_text = "🛒 Ваша корзина:\n\n"
-        total_price = 0
+            cart_text = "🛒 Ваша корзина:\n\n"
+            total_price = 0
         
-        for order in user_orders:
-            cart_text += f"📦 {order.name} - {order.price} руб.\n"
-            total_price += order.price
+            for order in user_orders:
+                cart_text += f"📦 {order.name} - {order.price} руб.\n"
+                total_price += order.price
         
-        cart_text += f"\n💰 Общая стоимость: {total_price} руб."
+            cart_text += f"\n💰 Общая стоимость: {total_price} руб."
         
-        await message.answer(cart_text,
-                             "/confirm - Подтвердить заказы",
-                             reply_markup=kb.reply_keyboard)
+            await message.answer(cart_text,
+                                "/confirm - Подтвердить заказы",
+                                reply_markup=kb.reply_keyboard)
         
     except sql.SQLAlchemyError as e:
         print(f"Произошла ошибка базы данных при получении корзины: {e}")
@@ -271,36 +275,43 @@ async def cart_cmd(message: Message):
 async def delete_cmd(message: Message):
     db_session = None
     try:
-        db_session = next(sql.get_db())
-        user_orders = db_session.query(sql.Orders).filter(sql.Orders.user_id == message.from_user.id).all()
+        with sql.SessionLocal() as db_session:
+            user_orders = db_session.query(sql.Orders).filter(sql.Orders.user_id == message.from_user.id).all()
         
-        if not user_orders:
-            await message.answer("🛒 Ваша корзина уже пуста.")
-            return
-        
-        for order in user_orders:
-            db_session.delete(order)
+            if not user_orders:
+                await message.answer("🛒 Ваша корзина уже пуста.")
+                return
             
-        deleted_orders = sql.deleted_orders(
-            user_id = message.from_user.id,
-            deleted_orders = sql.Orders.name,
-        )
+            names = [
+                f"{order.name} -", 
+                f"{order.price} руб."
+            ]
         
-        db_session.add(deleted_orders)
+            for order in user_orders:
+                deleted_record = sql.deleted_orders(
+                    user_id = message.from_user.id,
+                    deleted_orders = "\n".join(names)
+                    )
+        
+            db_session.add(deleted_record)
             
+            for order in user_orders:
+                db_session.delete(order)
         
-        db_session.commit()
+            db_session.commit()
         
-        await message.answer("🗑️ Ваша корзина была очищена.")
+            await message.answer("🗑️ Ваша корзина была очищена.")
         
     except sql.SQLAlchemyError as e:
         if db_session:
             db_session.rollback()
+            db_session.commit()
         print(f"Произошла ошибка базы данных при удалении корзины: {e}")
         await message.answer("❌ Произошла ошибка при очистке вашей корзины.")
     except Exception as e:
         if db_session:
             db_session.rollback()
+            db_session.commit()
         print(f"Произошла непредвиденная ошибка: {e}")
         await message.answer("❌ Произошла непредвиденная ошибка при очистке вашей корзины.")
     finally:
@@ -312,53 +323,55 @@ async def delete_cmd(message: Message):
 async def confirm_cmd(message: Message):
     db_session = None
     try:
-        db_session = next(sql.get_db())
+        with sql.SessionLocal() as db_session:
         
-        user_orders = db_session.query(sql.Orders).filter(sql.Orders.user_id == message.from_user.id).all()
+            user_orders = db_session.query(sql.Orders).filter(sql.Orders.user_id == message.from_user.id).all()
         
-        if not user_orders:
-            await message.answer("🛒 Ваша корзина пуста. Добавьте товары перед подтверждением заказа.")
-            return
+            if not user_orders:
+                await message.answer("🛒 Ваша корзина пуста. Добавьте товары перед подтверждением заказа.")
+                return
 
-        # Подготовка товара для инвойса
-        prices = []
-        total_amount_kopecks = 0 # Сумма в копейках (или центах)
-        order_description_items = []
+            # Подготовка товара для инвойса
+            prices = []
+            total_amount_kopecks = 0 # Сумма в копейках (или центах)
+            order_description_items = []
 
-        for order in user_orders:
-            # LabeledPrice принимает сумму в копейках/центах
-            prices.append(LabeledPrice(label=order.name*100, amount=order.price*100)) # order.price уже в копейках/центах
-            total_amount_kopecks += order.price
-            order_description_items.append(f"{order.name} ({order.price/100:.2f} RUB)") # Для описания
+            for order in user_orders:
+                # LabeledPrice принимает сумму в копейках/центах
+                prices.append(LabeledPrice(label=order.name, amount=order.price*100)) # order.price уже в копейках/центах
+                total_amount_kopecks += order.price
+                order_description_items.append(f"{order.name} ({order.price/100:.2f} RUB)") # Для описания
 
-        order_description = "Ваш заказ:\n" + "\n".join(order_description_items) + f"\nВсего: {total_amount_kopecks/100:.2f} RUB"
+            order_description = "Ваш заказ:\n" + "\n".join(order_description_items) + f"\nВсего: {total_amount_kopecks/100:.2f} RUB"
         
         
         
-        # Отправление инвойс
-        # payload можно использовать для привязки платежа к конкретному пользователю или заказу
-        await message.bot.send_invoice(
-            chat_id=message.chat.id,
-            title="Подтверждение заказа",
-            description=order_description,
-            payload=f"user_{message.from_user.id}_order_{datetime.now().timestamp()}", # Уникальный идентификатор заказа
-            provider_token=PAYMENT_TOKEN,
-            currency="RUB", # Валюта
-            prices=prices,
-            max_tip_amount=500000, # Максимальная сумма чаевых (в копейках)
-            suggested_tip_amounts=[1000, 2000, 5000], # Предлагаемые суммы чаевых
-            start_parameter="confirm_order", # Необязательный параметр для глубоких ссылок
-            provider_data=None, # Дополнительные данные для платежного провайдера (если нужно)
-        )
+            # Отправление инвойс
+            # payload можно использовать для привязки платежа к конкретному пользователю или заказу
+            await message.bot.send_invoice(
+                chat_id=message.chat.id,
+                title="Подтверждение заказа",
+                description=order_description,
+                payload=f"user_{message.from_user.id}_order_{datetime.now().timestamp()}", # Уникальный идентификатор заказа
+                provider_token=PAYMENT_TOKEN,
+                currency="RUB", # Валюта
+                prices=prices,
+                max_tip_amount=500000, # Максимальная сумма чаевых (в копейках)
+                suggested_tip_amounts=[1000, 2000, 5000], # Предлагаемые суммы чаевых
+                start_parameter="confirm_order", # Необязательный параметр для глубоких ссылок
+                provider_data=None, # Дополнительные данные для платежного провайдера (если нужно)
+            )
         
     except sql.SQLAlchemyError as e:
         if db_session:
             db_session.rollback()
+            db_session.commit()
         print(f"Произошла ошибка базы данных при подготовке заказа к оплате: {e}")
         await message.answer("❌ Произошла ошибка при подготовке вашего заказа к оплате.")
     except Exception as e:
         if db_session:
             db_session.rollback()
+            db_session.commit
         print(f"Произошла непредвиденная ошибка при подготовке заказа к оплате: {e}")
         await message.answer("❌ Произошла непредвиденная ошибка при подготовке вашего заказа к оплате.")
     finally:
@@ -379,46 +392,47 @@ async def pre_checkout_check(pre_checkout_query: PreCheckoutQuery):
 async def process_successful_payment(message: Message):
     db_session = None
     try:
-        db_session = next(sql.get_db())
+        with sql.SessionLocal() as db_session:
         
-        user_id = message.from_user.id
+            # Получаем все текущие заказы пользователя из корзины
+            user_orders_in_cart = db_session.query(sql.Orders).filter(sql.Orders.user_id == message.from_user.id).all()
         
-        # Получаем все текущие заказы пользователя из корзины
-        user_orders_in_cart = db_session.query(sql.Orders).filter(sql.Orders.user_id == user_id).all()
-        
-        if not user_orders_in_cart:
-            # если payment_payload не привязан к user_id и order_id в бд.
-            # Для надежности можно попытаться восстановить заказ по payload, если это возможно.
-            await message.answer("❌ Не удалось найти ваши заказы для подтверждения, но платеж прошел.")
-            print(f"Ошибка: Платеж для {user_id} прошел, но заказов в корзине не найдено.")
-            return
+            if not user_orders_in_cart:
+                # если payment_payload не привязан к user_id и order_id в бд.
+                # Для надежности можно попытаться восстановить заказ по payload, если это возможно.
+                await message.answer("❌ Не удалось найти ваши заказы для подтверждения, но платеж прошел.")
+                print(f"Ошибка: Платеж для {message.from_user.id} прошел, но заказов в корзине не найдено.")
+                return
 
-        # Перемещение товары из Orders в Confirmed_Orders
-        for order in user_orders_in_cart:
-            new_confirmed_order = sql.Confirmed_Orders(
-                order_id=order.id, # Ссылка на оригинальный ID заказа
-                user_id=order.user_id,
-                name=order.name,
-                price=order.price,
-                time=datetime.utcnow() # Время подтверждения
-            )
-            db_session.add(new_confirmed_order)
-            # Удаление оригиналього заказа из корзины
-            db_session.delete(order)
+            # Перемещение товары из Orders в Confirmed_Orders
+            for order in user_orders_in_cart:
+                new_confirmed_order = sql.Confirmed_Orders(
+                    order_id=order.id, # Ссылка на оригинальный ID заказа
+                    user_id=order.user_id,
+                    name=order.name,
+                    price=order.price,
+                    time=datetime.utcnow() # Время подтверждения
+                )
+                db_session.add(new_confirmed_order)
+                # Удаление оригиналього заказа из корзины
+            for order in user_orders_in_cart:
+                db_session.delete(order)
             
-        db_session.commit()
+            db_session.commit()
         
-        await message.answer("✅ Ваш заказ успешно оплачен и подтвержден! Спасибо за покупку.",
-                            "Напишите про нас отзыв пожалуйста - /feedback") 
+            await message.answer("✅ Ваш заказ успешно оплачен и подтвержден! Спасибо за покупку.",
+                                "Напишите про нас отзыв пожалуйста - /feedback") 
         
     except sql.SQLAlchemyError as e:
         if db_session:
             db_session.rollback()
+            db_session.commit()
         print(f"Произошла ошибка базы данных при обработке успешного платежа: {e}")
         await message.answer("❌ Произошла ошибка при сохранении вашего подтвержденного заказа.")
     except Exception as e:
         if db_session:
             db_session.rollback()
+            db_session.commit()
         print(f"Произошла непредвиденная ошибка при обработке успешного платежа: {e}")
         await message.answer("❌ Произошла непредвиденная ошибка при обработке вашего подтвержденного заказа.")
     finally:
@@ -432,34 +446,40 @@ async def feedback_cmd(message: Message, state: FSMContext):
     await state.set_state(InputFeedback.waiting_feedback)
 
 @router.message(InputFeedback.waiting_feedback)
-async def feedback_cmd(message: Message, state: FSMContext):
+async def save_feedback(message: Message, state: FSMContext):
+    if not message.text:
+        await message.answer("Пожалуйста, отправьте текстовый отзыв")
+        return
+    
     db_session = None
     try:
-        db_session = next(sql.get_db())
+        with sql.SessionLocal() as db_session:
         
-        feedback_sql = db_session.query(sql.feedbacks).filter(sql.feedbacks.user_id == message.from_user.id).first()
+            feedback_sql = db_session.query(sql.feedbacks).filter(sql.feedbacks.user_id == message.from_user.id).order_by(sql.feedbacks.time.desc()).all()
+
+            for new_feedback in feedback_sql:
+                new_feedback = sql.feedbacks(
+                    user_id=message.from_user.id,
+                    feedback=message.text,
+                    time = datetime.utcnow()
+                    )
         
-        for feedback in feedback_sql:
-            new_feedback = sql.feedbacks(
-                user_id=message.from_user.id,
-                feedback=int(message.text),
-                time = datetime.utcnow()
-                )
+            db_session.add(new_feedback)
+            db_session.commit()
+            await state.clear()
         
-        db_session.add(new_feedback)
-        db_session.commit()
-        await state.clear()
-        
-        await message.answer("Спасибо за ваш отзыв!")
+            await message.answer("Спасибо за ваш отзыв!")
         
     except sql.SQLAlchemyError as e:
         if db_session:
             db_session.rollback()
+            db_session.commit()
         print(f"Произошла ошибка базы данных при сохранении отзыва: {e}")
         await message.answer("❌ Произошла ошибка при сохранении вашего отзыва.")
     except Exception as e:
         if db_session:
             db_session.rollback()
+            db_session.commit()
         print(f"Произошла непредвиденная ошибка при сохранении отзыва: {e}")
         await message.answer("❌ Произошла непредвиденная ошибка при сохранении вашего отзыва.")
     finally:
@@ -473,19 +493,19 @@ async def feedback_cmd(message: Message, state: FSMContext):
 async def history_orders_cmd(message: Message):
     db_session = None
     try:
-        dp_session = next(sql.get_db)
+        with sql.SessionLocal() as db_session:
         
-        history_orders = dp_session.query(sql.Confirmed_Orders).filter(sql.Confirmed_Orders.user_id == message.from_user.id).all()
+            history_orders = db_session.query(sql.Confirmed_Orders).filter(sql.Confirmed_Orders.user_id == message.from_user.id).order_by(sql.Confirmed_Orders.time.desc()).all()
         
-        if not history_orders:
-            await message.answer("📭 У вас нет истории заказов.")
-            return
+            if not history_orders:
+                await message.answer("📭 У вас нет истории заказов.")
+                return
         
-        text = "📋 Ваша история заказов:\n\n"
-        for order in history_orders:
-            text += f"📦 Название: {order.name} - Цена: {order.price} руб. Дата: {order.time}\n"
+            text = "📋 Ваша история заказов:\n\n"
+            for order in history_orders:
+                text += f"📦 Название: {order.name} - Цена: {order.price} руб. Дата: {order.time}\n"
         
-        await message.answer(text)
+            await message.answer(text)
     
     except sql.SQLAlchemyError as e:
         print(f"Произошла ошибка базы данных при получении истории заказов: {e}")
@@ -543,7 +563,7 @@ async def admin_orders_cmd(message: Message):
 @router.message(Command("admin_del_orders"))
 async def admin_del_orders(message: Message):
     if message.from_user.id == ADMIN_ID:
-        deleted_orders2 = sql.get_all_deleted_orders()
+        deleted_orders2 = sql.get_all_deletet_orders()
         
         if not deleted_orders2:
             await message.answer("📭 Нету удаленных заказов")
@@ -553,7 +573,7 @@ async def admin_del_orders(message: Message):
         
             for deleted_order in deleted_orders2:
             
-                deleted_orders_text += f"👤 Пользователь ID: {deleted_order.user_id}\n📦 Заказ: {deleted_order.order}\n🕒"
+                deleted_orders_text += f"👤 Пользователь ID: {deleted_order.user_id}\n📦 Заказ: {deleted_order.deleted_orders}\n🕒"
                 await message.answer(deleted_orders_text)
     else:
                 await message.answer("У вас нет прав доступа")

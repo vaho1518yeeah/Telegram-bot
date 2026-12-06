@@ -7,7 +7,6 @@ from aiogram.client.default import DefaultBotProperties
 from handlers import router
 import config
 
-logging.basicConfig(level=logging.INFO)
 
 dp_properties = DefaultBotProperties(parse_mode=ParseMode.HTML)
 bot = Bot(token=config.API_TOKEN, default=dp_properties)
@@ -18,6 +17,7 @@ async def main():
     dp.include_router(router)
     await bot.delete_webhook(drop_pending_updates=True)
     await dp.start_polling(bot)
+    logging.basicConfig(level=logging.INFO)
 
 try:
     if __name__ == "__main__":

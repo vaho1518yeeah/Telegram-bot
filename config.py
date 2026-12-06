@@ -1,3 +1,3 @@
 API_TOKEN = ""
 PAYMENT_TOKEN = ""
-ADMIN_ID = ""
+ADMIN_ID = None

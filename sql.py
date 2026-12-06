@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Float, ForeignKey, create_engine, DateTime
+from sqlalchemy import Column, Integer, String, Float, ForeignKey, create_engine, DateTime, Numeric, Text
 from sqlalchemy.orm import relationship, declarative_base, sessionmaker
 from sqlalchemy.orm import Session as DBSession # Переименовано, чтобы избежать конфликта с sessionmaker
 from datetime import datetime
@@ -11,9 +11,9 @@ class Orders(Base):
     __tablename__ = "orders"
     
     id = Column(Integer, primary_key=True)
-    user_id = Column(Integer, nullable=False) # user_id скорее всего должен быть обязательным
+    user_id = Column(Integer, nullable=False, index=True) # user_id скорее всего должен быть обязательным
     name = Column(String, nullable=False)
-    price = Column(Integer, nullable=False) # Или Float, если цена может быть дробной
+    price = Column(Numeric, nullable=False) # Или Float, если цена может быть дробной
 
     # Добавление отношений к Confirmed_Orders
     # Это позволит обращаться к подтвержденным заказам из объекта Orders
@@ -36,12 +36,12 @@ class Confirmed_Orders(Base):
     # из оригинального заказа, или могут быть получены через relationship.
     
     # ForeignKey к id конкретного заказа в таблице Orders
-    order_id = Column(Integer, ForeignKey("orders.id"), nullable=False, unique=True) # unique=True, если один заказ может быть подтвержден только один раз
+    order_id = Column(Integer, nullable=False, unique=True) # unique=True, если один заказ может быть подтвержден только один раз
     
     # user_id и price из оригинального заказа, если они должны быть напрямую доступны
     # здесь, а не через original_order relationship.
-    user_id = Column(Integer, nullable=False)
-    price = Column(Float, nullable=False) # Или Float
+    user_id = Column(Integer, nullable=False, index=True)
+    price = Column(Numeric, nullable=False)
 
     # Время подтверждения. Рекомендуется использовать тип DateTime для дат/времени.
     time = Column(DateTime, default=datetime.utcnow, nullable=False) # Записываем UTC время создания
@@ -70,8 +70,8 @@ class deleted_orders(Base):
     __tablename__ = "deleted_orders"
     
     id = Column(Integer,primary_key=True)
-    user_id = Column(Integer, nullable=False)
-    deleted_orders = Column(String,nullable=False)
+    user_id = Column(Integer, nullable=False, index=True)
+    deleted_orders = Column(Text, nullable=False)
     
     def __repr__(self):
         return (f"<deleted_orders(id={self.id}, user_id={self.user_id}, deleted_orders={self.deleted_orders})>")
@@ -80,26 +80,38 @@ class deleted_orders(Base):
 SQLALCHEMY_DATABASE_URL = "sqlite:///orders.db" 
 engine = create_engine(SQLALCHEMY_DATABASE_URL, echo=True) # echo=True для вывода SQL-запросов в консоль
 
-# Создание всех таблиц
-Base.metadata.create_all(engine)
+
 
 # Создание фабрики сессий
 # SessionLocal - это класс, экземпляр которого будет использоваться для работы с БД
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
-# Функция для получения сессии
-# Обычно используется как зависимость в FastAPI или как контекстный менеджер
+def init_db():
+    Base.metadata.create_all(bind=engine)
+    
 def get_db():
     db = SessionLocal()
     try:
         yield db
     finally:
-        db.close()
-
-
+        db.close
         
+def get_all_feedbacks():
+    with SessionLocal() as db:
+        return db.query(feedbacks).order_by(feedbacks.time.desc()).all()
+    
+def get_all_confirmed_orders():
+    with SessionLocal() as db:
+        return db.query(Confirmed_Orders).order_by(Confirmed_Orders.time.desc()).all()
+    
+def get_all_deletet_orders():
+    with SessionLocal() as db:
+        return db.query(deleted_orders).order_by(deleted_orders.id.desc()).all()
+
+init_db()
 
        
 
         
         
+
